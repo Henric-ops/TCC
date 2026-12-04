@@ -7,6 +7,7 @@
 @endpush
 
 @section('content')
+    @php($fraldasForm = old('fraldas', []))
     <form method="POST" action="{{ route('registros.store') }}">
         @csrf
         <input type="hidden" name="aluno_id" value="{{ $aluno->id }}">
@@ -131,31 +132,22 @@
             <div class="card-title"><span class="badge-icon amber"><i class="bi bi-bandaid-fill"></i></span> TROCA DE FRALDA
             </div>
 
-            <div class="fralda-grid">
-                <div>
-                    <div class="counter-label"><i class="bi bi-droplet-fill text-primary"></i> XIXI</div>
-                    <div class="counter">
-                        <button type="button" onclick="changeCount('xixi',-1)"><i class="bi bi-dash-lg"></i></button>
-                        <div class="count" id="xixi">{{ old('xixi', 0) }}</div>
-                        <button type="button" onclick="changeCount('xixi',1)"><i class="bi bi-plus-lg"></i></button>
-                    </div>
-                </div>
-                <div>
-                    <div class="counter-label"><i class="bi bi-exclamation-triangle-fill text-warning"></i> COCÔ</div>
-                    <div class="counter">
-                        <button type="button" onclick="changeCount('coco',-1)"><i class="bi bi-dash-lg"></i></button>
-                        <div class="count" id="coco">{{ old('coco', 0) }}</div>
-                        <button type="button" onclick="changeCount('coco',1)"><i class="bi bi-plus-lg"></i></button>
-                    </div>
-                </div>
+            <div id="fraldas-list" class="fraldas-list">
+                @foreach($fraldasForm as $indice => $fralda)
+                    @include('registros._fralda-campo', ['indice' => $indice, 'fralda' => $fralda])
+                @endforeach
             </div>
 
-            <div class="obs-label">OBSERVAÇÕES (OPCIONAL)</div>
-            <textarea name="observacoes" placeholder="Ex: fezes com aspecto normal">{{ old('observacoes') }}</textarea>
+            <button type="button" class="back-button" id="adicionar-fralda">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar troca
+            </button>
         </div>
 
-        <input type="hidden" name="xixi" id="xixi-input" value="{{ old('xixi', 0) }}">
-        <input type="hidden" name="coco" id="coco-input" value="{{ old('coco', 0) }}">
+        <div class="card">
+            <label for="observacao" class="form-label">Observação geral do dia (opcional)</label>
+            <textarea class="form-control" id="observacao" name="observacao" maxlength="500"
+                placeholder="Observações gerais sobre o dia">{{ old('observacao') }}</textarea>
+        </div>
 
         <div class="save-bar">
             <a href="{{ route('registros.selecionar-aluno', ['turma_id' => $aluno->turmas->first()?->id]) }}"
@@ -165,6 +157,13 @@
             <button class="save-button" type="submit"><i class="bi bi-save2-fill me-1"></i> Salvar registro</button>
         </div>
     </form>
+
+    <template id="fralda-template">
+        @include('registros._fralda-campo', [
+            'indice' => '__INDEX__',
+            'fralda' => ['horario' => '', 'xixi' => false, 'coco' => false, 'observacoes' => ''],
+        ])
+    </template>
 
     @include('registros._script-form')
 @endsection

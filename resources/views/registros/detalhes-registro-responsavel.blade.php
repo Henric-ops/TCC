@@ -98,23 +98,39 @@
         </div>
     </div>
 
+    @if(filled($registro->observacao))
+        <div class="registro-detail-card registro-detail-card--wide">
+            <div class="card-title">Observação geral do dia</div>
+            <p class="mb-0">{{ $registro->observacao }}</p>
+        </div>
+    @endif
+
     <div class="registro-detail-card registro-detail-card--wide">
         <div class="card-title"><span class="badge-icon amber"><i class="bi bi-bandaid-fill"></i></span> Troca de fralda
         </div>
 
         <div class="resumo-linha">
             <span>Xixi</span>
-            <span class="status-pill ok">{{ $xixiTotal }}x</span>
+            <span class="status-pill ok">{{ $registro->fraldas->where('xixi', true)->count() }}x</span>
         </div>
         <div class="resumo-linha">
             <span>Cocô</span>
-            <span class="status-pill ok">{{ $cocoTotal }}x</span>
+            <span class="status-pill ok">{{ $registro->fraldas->where('coco', true)->count() }}x</span>
         </div>
 
-        @if($observacoesFralda)
-            <div class="obs-label">Observações</div>
-            <p>{{ $observacoesFralda }}</p>
-        @endif
+        @forelse($registro->fraldas as $fralda)
+            <div class="resumo-linha">
+                <span>{{ \Carbon\Carbon::parse($fralda->horario)->format('H:i') }}</span>
+                <span>
+                    {{ $fralda->xixi && $fralda->coco ? 'Xixi e cocô' : ($fralda->xixi ? 'Xixi' : ($fralda->coco ? 'Cocô' : 'Sem ocorrência')) }}
+                </span>
+            </div>
+            @if(filled($fralda->observacoes))
+                <p class="text-muted mb-2">{{ $fralda->observacoes }}</p>
+            @endif
+        @empty
+            <p class="text-muted mb-0">Nenhuma troca registrada nesse dia.</p>
+        @endforelse
     </div>
 
     <div class="registro-detail-actions mt-3">

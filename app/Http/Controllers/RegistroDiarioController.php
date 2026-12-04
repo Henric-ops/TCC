@@ -9,6 +9,7 @@ use App\Models\RegistroDiario;
 use App\Models\Turma;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 
 class RegistroDiarioController extends Controller
@@ -202,14 +203,18 @@ class RegistroDiarioController extends Controller
 
     public function store(StoreRegistroDiarioRequest $request)
     {
-        $registro = RegistroDiario::create([
-            'aluno_id' => $request->aluno_id,
-            'professor_id' => Auth::id(),
-            'data' => $request->input('data'),
-            'observacao' => null,
-        ]);
+        $registro = DB::transaction(function () use ($request) {
+            $registro = RegistroDiario::create([
+                'aluno_id' => $request->aluno_id,
+                'professor_id' => Auth::id(),
+                'data' => $request->input('data'),
+                'observacao' => $request->input('observacao'),
+            ]);
 
-        $this->salvarFilhos($registro, $request);
+            $this->salvarFilhos($registro, $request);
+
+            return $registro;
+        });
 
         return redirect()->route('registros.index', [
             'inicio' => $registro->data->format('Y-m-d'),
@@ -225,17 +230,18 @@ class RegistroDiarioController extends Controller
 
         $alimentacaoAtual = $registro->alimentacoes->pluck('resultado', 'refeicao');
         $liquidosAtual = $registro->liquidos->pluck('resultado', 'tipo');
-        $xixiAtual = $registro->fraldas->where('xixi', true)->count();
-        $cocoAtual = $registro->fraldas->where('coco', true)->count();
-        $observacoesAtual = optional($registro->fraldas->first(fn($f) => filled($f->observacoes)))->observacoes;
+        $fraldasAtuais = $registro->fraldas->map(fn($fralda) => [
+            'horario' => substr($fralda->horario, 0, 5),
+            'xixi' => $fralda->xixi,
+            'coco' => $fralda->coco,
+            'observacoes' => $fralda->observacoes,
+        ])->all();
 
         return view('registros.edit', compact(
             'registro',
             'alimentacaoAtual',
             'liquidosAtual',
-            'xixiAtual',
-            'cocoAtual',
-            'observacoesAtual'
+            'fraldasAtuais'
         ));
     }
 
@@ -243,12 +249,19 @@ class RegistroDiarioController extends Controller
     {
         $this->autorizarAcesso($registro);
 
-        $registro->alimentacoes()->delete();
-        $registro->sono()->delete();
-        $registro->fraldas()->delete();
-        $registro->liquidos()->delete();
+        DB::transaction(function () use ($registro, $request) {
+            $registro->update([
+                'data' => $request->input('data'),
+                'observacao' => $request->input('observacao'),
+            ]);
 
-        $this->salvarFilhos($registro, $request);
+            $registro->alimentacoes()->delete();
+            $registro->sono()->delete();
+            $registro->fraldas()->delete();
+            $registro->liquidos()->delete();
+
+            $this->salvarFilhos($registro, $request);
+        });
 
         return redirect()->route('registros.index')->with('sucesso', 'Registro atualizado com sucesso.');
     }
@@ -257,11 +270,13 @@ class RegistroDiarioController extends Controller
     {
         $this->autorizarAcesso($registro);
 
-        $registro->alimentacoes()->delete();
-        $registro->sono()->delete();
-        $registro->fraldas()->delete();
-        $registro->liquidos()->delete();
-        $registro->delete();
+        DB::transaction(function () use ($registro) {
+            $registro->alimentacoes()->delete();
+            $registro->sono()->delete();
+            $registro->fraldas()->delete();
+            $registro->liquidos()->delete();
+            $registro->delete();
+        });
 
         return redirect()->route('registros.index')->with('sucesso', 'Registro removido.');
     }
@@ -288,7 +303,7 @@ class RegistroDiarioController extends Controller
         return view('registros.ver-registro-responsavel', compact('registros', 'filhos', 'temFiltroData'));
     }
 
-    private function salvarFilhos(RegistroDiario $registro, $request): void//método privado para salvar os registros filhos (alimentações, líquidos, sono e fraldas) de um registro diário
+    private function salvarFilhos(RegistroDiario $registro, StoreRegistroDiarioRequest $request): void
     {
         foreach (['colacao', 'almoco', 'lanche', 'jantar'] as $chave) {
             $status = $request->input("alimentacao.$chave");
@@ -315,37 +330,12 @@ class RegistroDiarioController extends Controller
             ]);
         }
 
-        $xixi = max(0, (int) $request->input('xixi', 0));
-        $coco = max(0, (int) $request->input('coco', 0));
-        $observacoesFralda = $request->input('observacoes');
-        $primeiraFralda = true;
-
-        for ($i = 0; $i < $xixi; $i++) {
+        foreach ($request->input('fraldas', []) as $fralda) {
             $registro->fraldas()->create([
-                'horario' => now()->format('H:i:s'),
-                'xixi' => true,
-                'coco' => false,
-                'observacoes' => $primeiraFralda ? $observacoesFralda : null,
-            ]);
-            $primeiraFralda = false;
-        }
-
-        for ($i = 0; $i < $coco; $i++) {
-            $registro->fraldas()->create([
-                'horario' => now()->format('H:i:s'),
-                'xixi' => false,
-                'coco' => true,
-                'observacoes' => $primeiraFralda ? $observacoesFralda : null,
-            ]);
-            $primeiraFralda = false;
-        }
-
-        if ($primeiraFralda && $observacoesFralda) {
-            $registro->fraldas()->create([
-                'horario' => now()->format('H:i:s'),
-                'xixi' => false,
-                'coco' => false,
-                'observacoes' => $observacoesFralda,
+                'horario' => $fralda['horario'],
+                'xixi' => (bool) $fralda['xixi'],
+                'coco' => (bool) $fralda['coco'],
+                'observacoes' => $fralda['observacoes'] ?? null,
             ]);
         }
     }
@@ -392,17 +382,11 @@ class RegistroDiarioController extends Controller
 
         $alimentacaoMap = $registro->alimentacoes->pluck('resultado', 'refeicao');
         $liquidosMap = $registro->liquidos->pluck('resultado', 'tipo');
-        $xixiTotal = $registro->fraldas->where('xixi', true)->count();
-        $cocoTotal = $registro->fraldas->where('coco', true)->count();
-        $observacoesFralda = optional($registro->fraldas->first(fn($f) => filled($f->observacoes)))->observacoes;
 
         return view('registros.detalhes-registro-responsavel', compact(
             'registro',
             'alimentacaoMap',
-            'liquidosMap',
-            'xixiTotal',
-            'cocoTotal',
-            'observacoesFralda'
+            'liquidosMap'
         ));
     }
 }

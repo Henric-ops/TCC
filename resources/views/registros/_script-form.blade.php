@@ -1,18 +1,10 @@
 <script>
-    function changeCount(id, delta) {
-        const el = document.getElementById(id);
-        let val = parseInt(el.textContent) + delta;
-        if (val < 0) val = 0;
-        el.textContent = val;
-        document.getElementById(id + '-input').value = val;
-    }
-
     function atualizarDuracao(inicio, fim, destino) {
         const inicioMinutos = converterMinutos(inicio.value);
         const fimMinutos = converterMinutos(fim.value);
         const elemento = document.getElementById(destino);
 
-        if (inicioMinutos === null || fimMinutos === null || fimMinutos < inicioMinutos) {
+        if (inicioMinutos === null || fimMinutos === null || fimMinutos <= inicioMinutos) {
             elemento.textContent = '--';
             return;
         }
@@ -101,4 +93,23 @@
     });
 
     atualizarCamposSono();
+
+    const fraldasList = document.getElementById('fraldas-list');
+    const fraldaTemplate = document.getElementById('fralda-template');
+    const indicesExistentes = Array.from(fraldasList.querySelectorAll('[name^="fraldas["]'))
+        .map((campo) => Number(campo.name.match(/^fraldas\[(\d+)\]/)?.[1]))
+        .filter(Number.isFinite);
+    let proximoIndiceFralda = indicesExistentes.length ? Math.max(...indicesExistentes) + 1 : 0;
+
+    document.getElementById('adicionar-fralda').addEventListener('click', () => {
+        const html = fraldaTemplate.innerHTML.replace(/__INDEX__/g, String(proximoIndiceFralda++));
+        fraldasList.insertAdjacentHTML('beforeend', html);
+    });
+
+    fraldasList.addEventListener('click', (event) => {
+        const botaoRemover = event.target.closest('[data-remove-fralda]');
+        if (botaoRemover) {
+            botaoRemover.closest('[data-fralda-item]').remove();
+        }
+    });
 </script>

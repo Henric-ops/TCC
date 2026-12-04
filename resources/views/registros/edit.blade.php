@@ -7,6 +7,7 @@
 @endpush
 
 @section('content')
+    @php($fraldasForm = old('fraldas', $fraldasAtuais))
     <form method="POST" action="{{ route('registros.update', $registro) }}">
         @csrf
         @method('PUT')
@@ -28,7 +29,11 @@
                 <h1>{{ $registro->aluno->nome }}</h1>
                 <div class="sub">{{ $registro->aluno->data_nascimento->age }} anos · Turma {{ $registro->aluno->turmas->pluck('nome')->join(', ') ?: '—' }} · {{ $registro->data->format('d/m/Y') }}</div>
             </div>
-            <div class="date-pill"><i class="bi bi-calendar3"></i> {{ $registro->data->format('d/m/Y') }}</div>
+            <div>
+                <label for="data" class="form-label mb-1">Data do registro</label>
+                <input type="date" id="data" name="data" class="form-control"
+                    value="{{ old('data', $registro->data->format('Y-m-d')) }}" max="{{ now()->toDateString() }}" required>
+            </div>
         </div>
 
         <div class="grid-top">
@@ -116,31 +121,22 @@
         <div class="card fralda-card">
             <div class="card-title"><span class="badge-icon amber"><i class="bi bi-bandaid-fill"></i></span> TROCA DE FRALDA</div>
 
-            <div class="fralda-grid">
-                <div>
-                    <div class="counter-label"><i class="bi bi-droplet-fill text-primary"></i> XIXI</div>
-                    <div class="counter">
-                        <button type="button" onclick="changeCount('xixi',-1)"><i class="bi bi-dash-lg"></i></button>
-                        <div class="count" id="xixi">{{ old('xixi', $xixiAtual) }}</div>
-                        <button type="button" onclick="changeCount('xixi',1)"><i class="bi bi-plus-lg"></i></button>
-                    </div>
-                </div>
-                <div>
-                    <div class="counter-label"><i class="bi bi-exclamation-triangle-fill text-warning"></i> COCÔ</div>
-                    <div class="counter">
-                        <button type="button" onclick="changeCount('coco',-1)"><i class="bi bi-dash-lg"></i></button>
-                        <div class="count" id="coco">{{ old('coco', $cocoAtual) }}</div>
-                        <button type="button" onclick="changeCount('coco',1)"><i class="bi bi-plus-lg"></i></button>
-                    </div>
-                </div>
+            <div id="fraldas-list" class="fraldas-list">
+                @foreach($fraldasForm as $indice => $fralda)
+                    @include('registros._fralda-campo', ['indice' => $indice, 'fralda' => $fralda])
+                @endforeach
             </div>
 
-            <div class="obs-label">OBSERVAÇÕES (OPCIONAL)</div>
-            <textarea name="observacoes" placeholder="Ex: fezes com aspecto normal">{{ old('observacoes', $observacoesAtual) }}</textarea>
+            <button type="button" class="back-button" id="adicionar-fralda">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar troca
+            </button>
         </div>
 
-        <input type="hidden" name="xixi" id="xixi-input" value="{{ old('xixi', $xixiAtual) }}">
-        <input type="hidden" name="coco" id="coco-input" value="{{ old('coco', $cocoAtual) }}">
+        <div class="card">
+            <label for="observacao" class="form-label">Observação geral do dia (opcional)</label>
+            <textarea class="form-control" id="observacao" name="observacao" maxlength="500"
+                placeholder="Observações gerais sobre o dia">{{ old('observacao', $registro->observacao) }}</textarea>
+        </div>
 
         <div class="save-bar">
             <button class="save-button" type="submit"><i class="bi bi-save2-fill me-1"></i> Atualizar</button>
@@ -149,6 +145,13 @@
             </a>
         </div>
     </form>
+
+    <template id="fralda-template">
+        @include('registros._fralda-campo', [
+            'indice' => '__INDEX__',
+            'fralda' => ['horario' => '', 'xixi' => false, 'coco' => false, 'observacoes' => ''],
+        ])
+    </template>
 
     @include('registros._script-form')
 @endsection
