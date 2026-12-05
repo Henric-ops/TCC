@@ -203,15 +203,17 @@ class RegistroDiarioController extends Controller
 
     public function store(StoreRegistroDiarioRequest $request)
     {
-        $registro = DB::transaction(function () use ($request) {
+        $dados = $request->validated();
+
+        $registro = DB::transaction(function () use ($dados) {
             $registro = RegistroDiario::create([
-                'aluno_id' => $request->aluno_id,
+                'aluno_id' => $dados['aluno_id'],
                 'professor_id' => Auth::id(),
-                'data' => $request->input('data'),
-                'observacao' => $request->input('observacao'),
+                'data' => $dados['data'],
+                'observacao' => $dados['observacao'] ?? null,
             ]);
 
-            $this->salvarFilhos($registro, $request);
+            $this->salvarFilhos($registro, $dados);
 
             return $registro;
         });
@@ -249,10 +251,12 @@ class RegistroDiarioController extends Controller
     {
         $this->autorizarAcesso($registro);
 
-        DB::transaction(function () use ($registro, $request) {
+        $dados = $request->validated();
+
+        DB::transaction(function () use ($registro, $dados) {
             $registro->update([
-                'data' => $request->input('data'),
-                'observacao' => $request->input('observacao'),
+                'data' => $dados['data'],
+                'observacao' => $dados['observacao'] ?? null,
             ]);
 
             $registro->alimentacoes()->delete();
@@ -260,7 +264,7 @@ class RegistroDiarioController extends Controller
             $registro->fraldas()->delete();
             $registro->liquidos()->delete();
 
-            $this->salvarFilhos($registro, $request);
+            $this->salvarFilhos($registro, $dados);
         });
 
         return redirect()->route('registros.index')->with('sucesso', 'Registro atualizado com sucesso.');
@@ -303,34 +307,35 @@ class RegistroDiarioController extends Controller
         return view('registros.ver-registro-responsavel', compact('registros', 'filhos', 'temFiltroData'));
     }
 
-    private function salvarFilhos(RegistroDiario $registro, StoreRegistroDiarioRequest $request): void
+    // Grava só o que passou pela validação ($request->validated())
+    private function salvarFilhos(RegistroDiario $registro, array $dados): void
     {
         foreach (['colacao', 'almoco', 'lanche', 'jantar'] as $chave) {
-            $status = $request->input("alimentacao.$chave");
+            $status = data_get($dados, "alimentacao.$chave");
             if ($status) {
                 $registro->alimentacoes()->create(['refeicao' => $chave, 'resultado' => $status]);
             }
         }
 
         foreach (['leite', 'suco', 'agua'] as $chave) {
-            $status = $request->input("liquidos.$chave");
+            $status = data_get($dados, "liquidos.$chave");
             if ($status) {
                 $registro->liquidos()->create(['tipo' => $chave, 'resultado' => $status]);
             }
         }
 
-        if ($request->filled('dormiu')) {
-            $dormiu = $request->input('dormiu') === 'sim';
+        if (isset($dados['dormiu'])) {
+            $dormiu = $dados['dormiu'] === 'sim';
             $registro->sono()->create([
                 'dormiu' => $dormiu,
-                'inicio_1' => $dormiu ? $request->input('sono_inicio_1') : null,
-                'fim_1' => $dormiu ? $request->input('sono_fim_1') : null,
-                'inicio_2' => $dormiu ? $request->input('sono_inicio_2') : null,
-                'fim_2' => $dormiu ? $request->input('sono_fim_2') : null,
+                'inicio_1' => $dormiu ? ($dados['sono_inicio_1'] ?? null) : null,
+                'fim_1' => $dormiu ? ($dados['sono_fim_1'] ?? null) : null,
+                'inicio_2' => $dormiu ? ($dados['sono_inicio_2'] ?? null) : null,
+                'fim_2' => $dormiu ? ($dados['sono_fim_2'] ?? null) : null,
             ]);
         }
 
-        foreach ($request->input('fraldas', []) as $fralda) {
+        foreach ($dados['fraldas'] ?? [] as $fralda) {
             $registro->fraldas()->create([
                 'horario' => $fralda['horario'],
                 'xixi' => (bool) $fralda['xixi'],
@@ -356,25 +361,21 @@ class RegistroDiarioController extends Controller
             ->values();
     }
 
+    // Admin altera qualquer registro. Professor, só os próprios e dentro do prazo (ver RegistroDiario::editavelPor)
     private function autorizarAcesso(RegistroDiario $registro): void
     {
-        $user = Auth::user();
-
-        if ($user->perfil === 'admin') {
-            return;
-        }
-
-        if ($user->perfil === 'professor' && $registro->professor_id === $user->id) {
-            return;
-        }
-
-        abort(403);
+        abort_unless(
+            $registro->editavelPor(Auth::user()),
+            403,
+            'Você não pode alterar este registro. Professores alteram apenas os próprios registros dos últimos '
+            . RegistroDiario::JANELA_PROFESSOR_DIAS . ' dias.'
+        );
     }
 
 
     public function meuRegistro(RegistroDiario $registro)//método para exibir detalhes de um registro específico para o responsável
     {
-        $alunoIds = Auth::user()->alunosResponsavel->pluck('id');
+        $alunoIds = Auth::user()->alunosResponsavel()->withTrashed()->pluck('alunos.id');
 
         abort_unless($alunoIds->contains($registro->aluno_id), 403);
 

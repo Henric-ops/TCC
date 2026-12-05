@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\RegistroDiario;
+use App\Models\Turma;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -11,15 +12,49 @@ class StoreRegistroDiarioRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return in_array(Auth::user()?->perfil, ['admin', 'professor']);
+        $user = Auth::user();
+
+        if (!in_array($user?->perfil, ['admin', 'professor'], true)) {
+            return false;
+        }
+
+        $registro = $this->route('registro');
+
+        // Edição: só quem pode alterar aquele registro (admin, ou o professor autor dentro do prazo)
+        if ($registro instanceof RegistroDiario) {
+            return $registro->editavelPor($user);
+        }
+
+        // Criação: o professor só registra para aluno de uma turma dele
+        if ($user->perfil === 'professor') {
+            $alunoId = filter_var($this->input('aluno_id'), FILTER_VALIDATE_INT);
+            if ($alunoId === false || $alunoId < 1) {
+                return false;
+            }
+
+            return Turma::whereHas('professores', fn($q) => $q->where('usuario_id', $user->id))
+                ->whereHas('alunos', fn($q) => $q->where('alunos.id', $alunoId))
+                ->exists();
+        }
+
+        return true;
     }
 
+    // Na edição o aluno vem do registro, nunca do formulário (evita adulterar o aluno_id)
+    protected function prepareForValidation(): void
+    {
+        $registro = $this->route('registro');
+
+        if ($registro instanceof RegistroDiario) {
+            $this->merge(['aluno_id' => $registro->aluno_id]);
+        }
+    }
 
     public function rules(): array
     {
         $alunoIdRules = ['required', 'exists:alunos,id'];
         $uniqueRegistro = Rule::unique('registro_diarios', 'aluno_id')
-            ->where(fn($query) => $query->where('data', $this->input('data')));
+            ->where(fn($query) => $query->whereDate('data', $this->input('data')));
 
         $registro = $this->route('registro');
         if ($registro instanceof RegistroDiario) {
@@ -27,9 +62,16 @@ class StoreRegistroDiarioRequest extends FormRequest
         }
         $alunoIdRules[] = $uniqueRegistro;
 
+        // Ninguém registra data futura. Professor: só os últimos N dias. Admin: qualquer data passada.
+        $regraData = ['required', 'date_format:Y-m-d', 'before_or_equal:today'];
+
+        if (Auth::user()?->perfil === 'professor') {
+            $regraData[] = 'after_or_equal:' . now()->subDays(RegistroDiario::JANELA_PROFESSOR_DIAS)->toDateString();
+        }
+
         return [
             'aluno_id' => $alunoIdRules,
-            'data' => 'required|date_format:Y-m-d|before_or_equal:today',
+            'data' => $regraData,
             'observacao' => 'nullable|string|max:500',
 
             'alimentacao.colacao' => 'required|in:tudo,parte,rejeitou',
@@ -85,6 +127,7 @@ class StoreRegistroDiarioRequest extends FormRequest
             'data.required' => 'Informe a data do registro.',
             'data.date_format' => 'Informe uma data válida.',
             'data.before_or_equal' => 'A data do registro não pode ser futura.',
+            'data.after_or_equal' => 'Professores podem registrar apenas os últimos ' . RegistroDiario::JANELA_PROFESSOR_DIAS . ' dias. Para datas anteriores, procure o administrador.',
             'dormiu.required' => 'Informe se o aluno dormiu.',
             'dormiu.in' => 'Selecione uma opção válida para o sono.',
             'sono_inicio_1.required_without_all' => 'Informe pelo menos um período completo de sono.',

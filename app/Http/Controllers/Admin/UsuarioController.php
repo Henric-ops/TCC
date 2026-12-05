@@ -210,7 +210,7 @@ class UsuarioController extends Controller
 
     public function verificar(User $usuario)//método para verificar o usuário e exibir alunos e turmas disponíveis
     {
-        $alunos = Aluno::orderBy('nome')->get();
+        $alunos = Aluno::with('escola')->orderBy('nome')->get();
 
         $turmas = \App\Models\Turma::with('escola')
             ->orderBy('nome')

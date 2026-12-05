@@ -115,7 +115,7 @@
                             <td data-label="Data">{{ $registro->data->format('d/m/Y') }}</td>
                             <td data-label="Professor">{{ $registro->professor->nome }}</td>
                             <td class="text-end" data-label="Ações">
-                                @if(auth()->user()->perfil === 'admin' || $registro->professor_id === auth()->id())
+                                @if($registro->editavelPor(auth()->user()))
                                     <div class="registros-row-actions">
                                         <a href="{{ route('registros.edit', $registro) }}" class="usuario-action usuario-action-primary"
                                             title="Editar registro" aria-label="Editar registro">
@@ -166,7 +166,7 @@
                         </time>
                     </div>
 
-                    @if(auth()->user()->perfil === 'admin' || $registro->professor_id === auth()->id())
+                    @if($registro->editavelPor(auth()->user()))
                         <div class="registro-result-actions">
                             <a href="{{ route('registros.edit', $registro) }}" class="usuario-action usuario-action-primary">
                                 <i class="bi bi-pencil-square" aria-hidden="true"></i>

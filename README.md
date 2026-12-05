@@ -296,7 +296,7 @@ Há dependências entre os cadastros. Siga esta ordem na primeira vez:
 4. **Registros Diários > Novo registro:** escolha a **turma**, depois o **aluno**, e preencha:
    - **Alimentação** (colação, almoço, lanche, jantar) e **Líquidos** (leite, suco, água): *Tudo*, *Parte* ou *Rejeitou*.
    - **Sono:** dormiu sim ou não e até dois períodos, com duração calculada automaticamente.
-   - **Troca de fralda:** contadores de xixi e cocô, mais observações.
+   - **Troca de fralda:** cada troca tem horário próprio e permite marcar xixi, cocô ou ambos, além de observações.
 5. **Frequência:** escolha a turma e a data, marque *Presente* ou *Falta* (com justificativa opcional) e salve. Reabrir a mesma turma e data permite corrigir. O histórico tem filtros por turma, aluno e data.
 6. **Comunicados:** escolha o aluno e o responsável, escreva o assunto e a mensagem. O responsável recebe por e-mail.
 7. **Boletim:** escreva o texto e, se já tiver o documento pronto, anexe o PDF.
@@ -313,9 +313,10 @@ Há dependências entre os cadastros. Siga esta ordem na primeira vez:
 ## 📌 Regras do sistema que vale conhecer
 
 - **Cadastro público = pendente.** A pessoa só consegue entrar depois de aprovada. Contas pendentes ou recusadas veem uma mensagem ao tentar o login.
-- **Professor edita só o que lançou.** O administrador edita qualquer registro. Registros de outro professor aparecem sem botão de editar.
-- **O registro diário é sempre do dia atual.** Para consultar outros dias, use os filtros da listagem. Ao editar, a data original é mantida.
-- **Fralda por contador.** Cada unidade contada vira uma troca registrada, com o horário do momento em que o formulário foi salvo.
+- **Acesso ao registro diário.** O professor registra para alunos das próprias turmas e pode editar ou excluir apenas os próprios registros dos últimos 7 dias. O administrador tem acesso global e pode editar registros de qualquer data passada. Datas futuras não são aceitas.
+- **Um registro por aluno e dia.** A unicidade é validada pela aplicação e garantida também por um índice no banco; a gravação do registro e dos detalhes ocorre em transação.
+- **Sono:** são registrados até dois períodos por dia, com duração calculada automaticamente.
+- **Fraldas:** cada troca tem horário próprio e xixi e cocô podem ser marcados na mesma troca.
 - **Listagens abrem em "hoje".** Registros e frequência mostram o dia atual até você escolher um período.
 - **Escola consistente.** Professor só entra em turma de escola em que atua. O aluno só entra em turma da própria escola.
 - **Exclusão lógica.** Usuários e alunos excluídos somem das telas de cadastro e o usuário excluído não consegue mais entrar. Registros, frequência e mensagens antigas continuam consultáveis, com o nome correto.
@@ -371,7 +372,7 @@ erDiagram
     USUARIO ||--o{ REGISTRO_DIARIO : "professor lanca"
     REGISTRO_DIARIO ||--o{ REGISTRO_ALIMENTACAO : "detalha"
     REGISTRO_DIARIO ||--o{ REGISTRO_LIQUIDO : "detalha"
-    REGISTRO_DIARIO ||--o| REGISTRO_SONO : "detalha"
+    REGISTRO_DIARIO ||--o| REGISTRO_SONO : "detalha (até dois períodos)"
     REGISTRO_DIARIO ||--o{ REGISTRO_FRALDA : "detalha"
     ALUNO ||--o{ FREQUENCIA : "tem"
     TURMA ||--o{ FREQUENCIA : "registra"

@@ -32,7 +32,11 @@
             <div>
                 <label for="data" class="form-label mb-1">Data do registro</label>
                 <input type="date" id="data" name="data" class="form-control"
-                    value="{{ old('data', $registro->data->format('Y-m-d')) }}" max="{{ now()->toDateString() }}" required>
+                    value="{{ old('data', $registro->data->format('Y-m-d')) }}" max="{{ now()->toDateString() }}"
+                    @if(auth()->user()->perfil === 'professor')
+                        min="{{ now()->subDays(\App\Models\RegistroDiario::JANELA_PROFESSOR_DIAS)->toDateString() }}"
+                    @endif
+                    required>
             </div>
         </div>
 

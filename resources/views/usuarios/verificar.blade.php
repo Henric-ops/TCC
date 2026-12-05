@@ -87,6 +87,7 @@
                                             {{ in_array($aluno->id, old('alunos', [])) ? 'checked' : '' }}>
                                         <label class="form-check-label" for="aluno_{{ $aluno->id }}">
                                             {{ $aluno->nome }}
+                                            <small class="text-muted">· {{ $aluno->escola?->nome }}</small>
                                         </label>
                                     </div>
                                 @endforeach
