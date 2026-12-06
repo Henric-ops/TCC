@@ -8,9 +8,10 @@ class Escola extends Model
 {
     protected $fillable = ['nome', 'cnpj', 'endereco', 'telefone', 'email'];
 
-    public function usuarios()
+    // Professores que atuam na escola (tabela escola_professor)
+    public function professores()
     {
-        return $this->hasMany(User::class);
+        return $this->belongsToMany(User::class, 'escola_professor', 'escola_id', 'usuario_id');
     }
 
     public function alunos()

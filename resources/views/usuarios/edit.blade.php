@@ -99,18 +99,6 @@
                             @enderror
                         </div>
 
-                        <div id="bloco-escola-unica" class="col-md-6 mb-3 usuario-form-field">
-                            <label for="escola_id" class="form-label">Escola</label>
-                            <select name="escola_id" id="escola_id" class="form-select @error('escola_id') is-invalid @enderror">
-                                <option value="">Selecione</option>
-                                @foreach($escolas as $escola)
-                                    <option value="{{ $escola->id }}" {{ old('escola_id', $usuario->escola_id ?? '') == $escola->id ? 'selected' : '' }}>
-                                        {{ $escola->nome }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('escola_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        </div>
 
                         <div id="bloco-professor" class="col-12 mb-3 usuario-form-field" style="display: none;">
                             <label class="form-label">Escolas em que atua</label>
@@ -138,16 +126,17 @@
                             <div class="col-md-6 mb-3 usuario-form-field">
                                 <label for="buscar-aluno" class="form-label">Aluno(s) vinculado(s)</label>
                                 <input type="search" id="buscar-aluno" class="form-control mb-2"
-                                    placeholder="Buscar aluno pelo nome..." autocomplete="off">
+                                    placeholder="Buscar aluno pelo nome ou escola..." autocomplete="off">
 
                                 <div class="alunos-lista" id="alunos-lista" role="group" aria-label="Selecionar alunos">
                                     @forelse($alunos as $aluno)
                                         <label class="aluno-item" data-nome="{{ $aluno->nome }}"
-                                            data-escola-id="{{ $aluno->escola_id }}">
+                                            data-escola="{{ $aluno->escola?->nome }}">
                                             <input type="checkbox" class="form-check-input" name="alunos[]"
                                                 value="{{ $aluno->id }}"
                                                 {{ in_array($aluno->id, $alunosVinculadosAtuais) ? 'checked' : '' }}>
                                             <span>{{ $aluno->nome }}</span>
+                                        <small class="aluno-item-escola">{{ $aluno->escola?->nome }}</small>
                                         </label>
                                     @empty
                                         <p class="text-muted small mb-0">Nenhum aluno disponível.</p>
@@ -207,14 +196,12 @@
     const perfilSelect = document.getElementById('perfil');
     const blocoResponsavel = document.getElementById('bloco-responsavel');
     const blocoProfessor = document.getElementById('bloco-professor');
-    const blocoEscolaUnica = document.getElementById('bloco-escola-unica');
 
     function toggleBlocos() {
         const perfil = perfilSelect.value;
 
         blocoResponsavel.style.display = perfil === 'responsavel' ? 'block' : 'none';
         blocoProfessor.style.display = perfil === 'professor' ? 'block' : 'none';
-        blocoEscolaUnica.style.display = perfil === 'professor' ? 'none' : 'block';
     }
 
     perfilSelect.addEventListener('change', toggleBlocos);

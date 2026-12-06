@@ -88,6 +88,17 @@
                     </select>
                 </div>
 
+                <div class="field-check">
+                    <label for="aceite_termos">
+                        <input type="checkbox" id="aceite_termos" name="aceite_termos" value="1"
+                            {{ old('aceite_termos') ? 'checked' : '' }} required>
+                        <span>
+                            Li e aceito a
+                            <a href="{{ route('privacidade') }}#termo" target="_blank" rel="noopener">Política de Privacidade e o Termo de Consentimento</a>.
+                        </span>
+                    </label>
+                </div>
+
                 <button type="submit" class="submit-btn">
                     Criar conta
                     <span aria-hidden="true">&#8594;</span>

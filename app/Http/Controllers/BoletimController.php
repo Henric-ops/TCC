@@ -172,7 +172,7 @@ class BoletimController extends Controller
             return back()
                 ->withInput()
                 ->withErrors([
-                    'observacao' => 'Informe uma avaliação ou envie um arquivo PDF.',
+                    'observacao' => 'Escreva o parecer descritivo ou anexe um arquivo PDF.',
                 ]);
         }
 
@@ -185,7 +185,6 @@ class BoletimController extends Controller
                 'tipo_periodo' => $request->tipo_periodo,
                 'numero_periodo' => $request->numero_periodo,
                 'observacao' => $request->observacao,
-                'arquivo_pdf' => null,
             ]);
 
             if ($request->hasFile('arquivo_pdf')) {
@@ -195,7 +194,7 @@ class BoletimController extends Controller
 
         return redirect()
             ->route('boletins.index')
-            ->with('sucesso', 'Boletim cadastrado com sucesso.');
+            ->with('sucesso', 'Parecer descritivo cadastrado com sucesso.');
     }
 
     public function update(Request $request, Boletim $boletim)
@@ -235,14 +234,14 @@ class BoletimController extends Controller
         $mantemDocumento = $request->hasFile('arquivo_pdf')
             || (
                 !$request->boolean('remover_arquivo_pdf')
-                && ($boletim->documento()->exists() || $boletim->arquivo_pdf)
+                && $boletim->documento()->exists()
             );
 
         if (!$request->filled('observacao') && !$mantemDocumento) {
             return back()
                 ->withInput()
                 ->withErrors([
-                    'observacao' => 'Informe uma avaliação ou mantenha/envie um arquivo PDF.',
+                    'observacao' => 'Escreva o parecer descritivo ou mantenha/anexe um arquivo PDF.',
                 ]);
         }
 
@@ -256,17 +255,15 @@ class BoletimController extends Controller
 
             if ($request->hasFile('arquivo_pdf')) {
                 $boletim->documento()->delete();
-                $boletim->update(['arquivo_pdf' => null]);
                 $this->salvarDocumento($boletim, $request->file('arquivo_pdf'));
             } elseif ($request->boolean('remover_arquivo_pdf')) {
                 $boletim->documento()->delete();
-                $boletim->update(['arquivo_pdf' => null]);
             }
         });
 
         return redirect()
             ->route('boletins.index')
-            ->with('sucesso', 'Boletim atualizado com sucesso.');
+            ->with('sucesso', 'Parecer descritivo atualizado com sucesso.');
     }
 
     public function meusBoletins()
@@ -318,7 +315,7 @@ class BoletimController extends Controller
 
         return redirect()
             ->route('boletins.index')
-            ->with('sucesso', 'Boletim excluído com sucesso.');
+            ->with('sucesso', 'Parecer descritivo excluído com sucesso.');
     }
 
     public function meuBoletim(Boletim $boletim)

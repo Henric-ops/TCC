@@ -71,7 +71,7 @@ class UsuarioController extends Controller
     public function create()
     {
         $escolas = Escola::orderBy('nome')->get();
-        $alunos = Aluno::orderBy('nome')->get();
+        $alunos = Aluno::with('escola')->orderBy('nome')->get();
 
         return view('usuarios.create', compact('escolas', 'alunos'));
     }
@@ -79,7 +79,6 @@ class UsuarioController extends Controller
     public function store(StoreUsuarioRequest $request)// cria e vincula usuário a alunos ou escolas
     {
         $usuario = User::create([
-            'escola_id' => $request->perfil === 'professor' ? null : $request->escola_id,
             'nome' => $request->nome,
             'email' => $request->email,
             'senha' => $request->senha,
@@ -104,7 +103,7 @@ class UsuarioController extends Controller
     public function edit(User $usuario)
     {
         $escolas = Escola::orderBy('nome')->get();
-        $alunos = Aluno::orderBy('nome')->get();
+        $alunos = Aluno::with('escola')->orderBy('nome')->get();
         $alunosVinculados = $usuario->alunosResponsavel->pluck('id')->toArray();
         $escolasVinculadas = $usuario->escolas->pluck('id')->toArray();
 
@@ -181,7 +180,6 @@ class UsuarioController extends Controller
 
     public function update(UpdateUsuarioRequest $request, User $usuario)
     {
-        $usuario->escola_id = $request->perfil === 'professor' ? null : $request->escola_id;
         $usuario->nome = $request->nome;
         $usuario->email = $request->email;
         $usuario->perfil = $request->perfil;

@@ -500,3 +500,6 @@ body {
     padding-top: 12px;
   }
 }
+
+.privacidade-link { margin-top: 1rem; text-align: center; font-size: .8rem; }
+.privacidade-link a { color: inherit; opacity: .75; }

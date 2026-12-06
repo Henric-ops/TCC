@@ -19,7 +19,6 @@ class StoreUsuarioRequest extends FormRequest
             'email' => 'required|email|unique:usuarios,email',
             'senha' => 'required|string|min:6',
             'perfil' => 'required|in:professor,responsavel',
-            'escola_id' => 'required_unless:perfil,professor|nullable|exists:escolas,id',
             'escolas' => 'required_if:perfil,professor|nullable|array',
             'escolas.*' => 'exists:escolas,id',
             'alunos' => 'nullable|array',

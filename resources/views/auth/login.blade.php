@@ -143,6 +143,7 @@
                 </svg>
             </a>
 
+            <p class="privacidade-link"><a href="{{ route('privacidade') }}">Política de Privacidade</a></p>
         </main>
     </div>
 

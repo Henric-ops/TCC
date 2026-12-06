@@ -15,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'perfil' => \App\Http\Middleware\PerfilMiddleware::class,
         ]);
+
+        // Exige o aceite da Política de Privacidade e do Termo de Consentimento (LGPD)
+        $middleware->web(append: [
+            \App\Http\Middleware\ConsentimentoMiddleware::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

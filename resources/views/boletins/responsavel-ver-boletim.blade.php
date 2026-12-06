@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', 'Boletim')
+@section('title', 'Parecer descritivo')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/boletins.css') }}">
@@ -15,7 +15,7 @@
     <div class="card usuario-form-card">
         <div class="card-header">
             <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-            <strong>Dados do boletim</strong>
+            <strong>Dados do parecer descritivo</strong>
         </div>
 
         <div class="card-body">
@@ -56,41 +56,28 @@
                 </div>
             @endif
 
-            @if ($boletim->documento || $boletim->arquivo_pdf)
+            @if ($boletim->documento)
                 <div class="mb-4">
                     <h2 class="usuario-form-section mb-3">
                         <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
-                        Documento do boletim
+                        Documento do parecer descritivo
                     </h2>
                     <div class="boletim-pdf-panel">
                         <div>
-                            <strong>Boletim em PDF</strong>
+                            <strong>Parecer descritivo em PDF</strong>
                             <small class="d-block text-muted">Documento disponibilizado pela escola.</small>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            @if ($boletim->documento)
-                                <a href="{{ route('boletins.documento', $boletim) }}" target="_blank" rel="noopener"
-                                    class="usuario-button usuario-button-primary">
-                                    <i class="bi bi-eye" aria-hidden="true"></i>
-                                    Visualizar PDF
-                                </a>
-                                <a href="{{ route('boletins.documento', ['boletim' => $boletim, 'download' => 1]) }}"
-                                    class="usuario-button usuario-button-primary">
-                                    <i class="bi bi-download" aria-hidden="true"></i>
-                                    Baixar PDF
-                                </a>
-                            @else
-                                <a href="{{ asset('storage/' . $boletim->arquivo_pdf) }}" target="_blank" rel="noopener"
-                                    class="usuario-button usuario-button-primary">
-                                    <i class="bi bi-eye" aria-hidden="true"></i>
-                                    Visualizar PDF
-                                </a>
-                                <a href="{{ asset('storage/' . $boletim->arquivo_pdf) }}" download
-                                    class="usuario-button usuario-button-primary">
-                                    <i class="bi bi-download" aria-hidden="true"></i>
-                                    Baixar PDF
-                                </a>
-                            @endif
+                            <a href="{{ route('boletins.documento', $boletim) }}" target="_blank" rel="noopener"
+                                class="usuario-button usuario-button-primary">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                Visualizar PDF
+                            </a>
+                            <a href="{{ route('boletins.documento', ['boletim' => $boletim, 'download' => 1]) }}"
+                                class="usuario-button usuario-button-primary">
+                                <i class="bi bi-download" aria-hidden="true"></i>
+                                Baixar PDF
+                            </a>
                         </div>
                     </div>
                 </div>

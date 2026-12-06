@@ -200,3 +200,10 @@
         padding-inline: .65rem;
     }
 }
+
+.usuario-cadastro-page .aluno-item-escola {
+    margin-left: auto;
+    color: #6b7686;
+    font-size: .78rem;
+    white-space: nowrap;
+}

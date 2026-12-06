@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', 'Editar boletim')
+@section('title', 'Editar parecer descritivo')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/usuario-form.css') }}">
@@ -16,13 +16,13 @@
             'trimestre' => 3,
             'semestre' => 2,
         ][$tipoPeriodoSelecionado] ?? 0;
-        $temDocumento = $boletim->documento || $boletim->arquivo_pdf;
+        $temDocumento = $boletim->documento;
     @endphp
 
     <div class="usuario-form-page">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-                <h1 class="h4 mb-1">Editar boletim</h1>
+                <h1 class="h4 mb-1">Editar parecer descritivo</h1>
                 <p class="usuario-form-subtitle">Atualize as informações, a avaliação ou o PDF anexado.</p>
             </div>
 
@@ -35,7 +35,7 @@
         <div class="card usuario-form-card">
             <div class="card-header">
                 <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-                <strong>Dados do boletim</strong>
+                <strong>Dados do parecer descritivo</strong>
             </div>
 
             <div class="card-body">
@@ -43,7 +43,7 @@
                     <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
                         <i class="bi bi-exclamation-triangle-fill mt-1" aria-hidden="true"></i>
                         <div>
-                            <strong>Não foi possível atualizar o boletim.</strong>
+                            <strong>Não foi possível atualizar o parecer descritivo.</strong>
                             <ul class="mb-0 mt-1 ps-3">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
@@ -77,7 +77,7 @@
                         <div class="col-md-6 mb-3 usuario-form-field">
                             <label for="ano" class="form-label">Ano</label>
                             <input type="text" id="ano" class="form-control" value="{{ $boletim->ano }}" readonly>
-                            <small class="usuario-form-help">O ano do boletim não pode ser alterado.</small>
+                            <small class="usuario-form-help">O ano do parecer descritivo não pode ser alterado.</small>
                         </div>
                     </div>
 
@@ -123,24 +123,16 @@
                     </div>
 
                     <div class="mb-3 usuario-form-field">
-                        <label for="arquivo_pdf" class="form-label">Documento do boletim</label>
+                        <label for="arquivo_pdf" class="form-label">Documento do parecer descritivo</label>
 
                         @if ($temDocumento)
                             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                                 <span class="usuario-form-help">Já existe um PDF anexado.</span>
-                                @if ($boletim->documento)
-                                    <a href="{{ route('boletins.documento', $boletim) }}" target="_blank" rel="noopener"
-                                        class="usuario-button usuario-button-muted">
-                                        <i class="bi bi-eye" aria-hidden="true"></i>
-                                        Visualizar PDF atual
-                                    </a>
-                                @else
-                                    <a href="{{ asset('storage/' . $boletim->arquivo_pdf) }}" target="_blank" rel="noopener"
-                                        class="usuario-button usuario-button-muted">
-                                        <i class="bi bi-eye" aria-hidden="true"></i>
-                                        Visualizar PDF atual
-                                    </a>
-                                @endif
+                                <a href="{{ route('boletins.documento', $boletim) }}" target="_blank" rel="noopener"
+                                    class="usuario-button usuario-button-muted">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                    Visualizar PDF atual
+                                </a>
                             </div>
 
                             <div class="form-check mb-2">
@@ -167,7 +159,7 @@
                         <div>
                             <strong>Forma de envio</strong>
                             <div class="mt-1">
-                                O boletim precisa ter uma avaliação escrita ou um documento PDF anexado.
+                                O parecer descritivo precisa ter um texto escrito ou um documento PDF anexado.
                             </div>
                         </div>
                     </div>

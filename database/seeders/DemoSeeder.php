@@ -31,7 +31,7 @@ class DemoSeeder extends Seeder
 
             $turmas = $this->criarEstrutura($escolas);
 
-            $this->criarPendentes($escolas[0]);
+            $this->criarPendentes();
             $this->gerarHistorico($turmas);
             $this->gerarBoletins($turmas);
             $this->gerarComunicados();
@@ -133,7 +133,6 @@ class DemoSeeder extends Seeder
                 $nome,
                 'professor',
                 'aprovado',
-                $escolas[$info['escolas'][0]],
                 $info['email']
             );
 
@@ -346,7 +345,6 @@ class DemoSeeder extends Seeder
                     $nomeResponsavel,
                     'responsavel',
                     'aprovado',
-                    $escola,
                     $emailResponsavel
                 );
 
@@ -371,7 +369,7 @@ class DemoSeeder extends Seeder
     }
 
 
-    private function criarPendentes(Escola $escola): void
+    private function criarPendentes(): void
     {
         $pendentes = [
             ['Juliana Prates', 'professor'],
@@ -385,8 +383,7 @@ class DemoSeeder extends Seeder
             $this->usuario(
                 $nome,
                 $perfil,
-                'pendente',
-                $escola
+                'pendente'
             );
         }
     }
@@ -762,22 +759,27 @@ class DemoSeeder extends Seeder
         string $nome,
         string $perfil,
         string $status,
-        Escola $escola,
         ?string $email = null
     ): User {
-        return User::firstOrCreate(
+        $usuario = User::firstOrCreate(
             [
                 'email' => $email
                     ?? Str::slug($nome, '.') . '@exemplo.test',
             ],
             [
-                'escola_id' => $escola->id,
                 'nome' => $nome,
                 'senha' => self::SENHA,
                 'perfil' => $perfil,
                 'status' => $status,
             ]
         );
+
+        $usuario->forceFill([
+            'consentimento_em' => now(),
+            'consentimento_versao' => config('privacidade.versao'),
+        ])->save();
+
+        return $usuario;
     }
 
 

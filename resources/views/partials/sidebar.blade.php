@@ -66,7 +66,7 @@
 
                 <a href="{{ route('boletins.meus') }}"
                     class="lk-nav-item {{ request()->routeIs('boletins.meus', 'boletins.meu-detalhe') ? 'active' : '' }}">
-                    <i class="bi bi-file-earmark-text"></i> Boletins
+                    <i class="bi bi-file-earmark-text"></i> Pareceres
                 </a>
                 <a href="{{ route('relatorio.meu') }}"
                     class="lk-nav-item {{ request()->routeIs('relatorio.meu') ? 'active' : '' }}">
@@ -99,11 +99,15 @@
 
                 <a href="{{ route('boletins.index') }}"
                     class="lk-nav-item {{ request()->routeIs('boletins.*') ? 'active' : '' }}">
-                    <i class="bi bi-file-earmark-text"></i> Boletins
+                    <i class="bi bi-file-earmark-text"></i> Pareceres
                 </a>
             </div>
         @endif
     </nav>
+
+    <a href="{{ route('privacidade') }}" target="_blank" rel="noopener" class="lk-nav-item">
+        <i class="bi bi-shield-lock"></i> Privacidade
+    </a>
 
     <form method="POST" action="{{ route('logout') }}" class="lk-logout-form">
         @csrf

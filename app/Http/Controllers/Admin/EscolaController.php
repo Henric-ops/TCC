@@ -43,14 +43,13 @@ class EscolaController extends Controller
 
     public function destroy(Escola $escola)
     {
-        $temVinculos = $escola->usuarios()->withTrashed()->exists()
-            || $escola->alunos()->withTrashed()->exists()
+        $temVinculos = $escola->alunos()->withTrashed()->exists()
             || $escola->turmas()->withTrashed()->exists()
             || DB::table('escola_professor')->where('escola_id', $escola->id)->exists();
 
         if ($temVinculos) {
             return redirect()->route('admin.escolas.index')
-                ->with('erro', 'Essa escola tem usuários, alunos, turmas ou professores vinculados e não pode ser removida.');
+                ->with('erro', 'Essa escola tem alunos, turmas ou professores vinculados e não pode ser removida.');
         }
 
         $escola->delete();

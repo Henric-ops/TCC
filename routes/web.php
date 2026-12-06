@@ -16,10 +16,20 @@ use App\Http\Controllers\Admin\EscolaController;
 use App\Http\Controllers\ComunicadosController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\BoletimController;
+use App\Http\Controllers\PrivacidadeController;
 
 
 Route::get('/', function () {
     return redirect()->route('login');
+});
+
+
+// Política de Privacidade (pública) e aceite do Termo de Consentimento (LGPD)
+Route::get('/privacidade', [PrivacidadeController::class, 'politica'])->name('privacidade');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/consentimento', [PrivacidadeController::class, 'consentimento'])->name('consentimento.form');
+    Route::post('/consentimento', [PrivacidadeController::class, 'aceitar'])->name('consentimento.salvar');
 });
 
 

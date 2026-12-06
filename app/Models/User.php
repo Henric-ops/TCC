@@ -13,10 +13,12 @@ class User extends Authenticatable
     use SoftDeletes;
 
     protected $table = 'usuarios';
-    protected $fillable = ['escola_id', 'nome', 'email', 'senha', 'perfil', 'status'];
+    protected $fillable = ['nome', 'email', 'senha', 'perfil', 'status', 'consentimento_em', 'consentimento_versao'];
     protected $hidden = ['senha'];
     protected $casts = [
         'senha' => 'hashed',
+        'consentimento_em' => 'datetime',
+        'consentimento_versao' => 'string',
     ];
 
     public function getAuthPassword()
@@ -24,9 +26,11 @@ class User extends Authenticatable
         return $this->senha;
     }
 
-    public function escola()
+    // Aceitou a versão atual da Política de Privacidade e do Termo de Consentimento?
+    public function consentimentoAtual(): bool
     {
-        return $this->belongsTo(Escola::class);
+        return $this->consentimento_em !== null
+            && $this->consentimento_versao === config('privacidade.versao');
     }
 
     public function escolas()

@@ -20,7 +20,6 @@ class UpdateUsuarioRequest extends FormRequest
             'email' => ['required', 'email', Rule::unique('usuarios', 'email')->ignore($this->usuario->id)],
             'senha' => 'nullable|string|min:6',
             'perfil' => 'required|in:professor,responsavel',
-            'escola_id' => 'required_unless:perfil,professor|nullable|exists:escolas,id',
             'escolas' => 'required_if:perfil,professor|nullable|array',
             'escolas.*' => 'exists:escolas,id',
             'alunos' => 'nullable|array',

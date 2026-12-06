@@ -2,39 +2,41 @@ document.addEventListener("DOMContentLoaded", () => {
     const busca = document.getElementById("buscar-aluno");
     const lista = document.getElementById("alunos-lista");
     const semResultado = document.getElementById("alunos-sem-resultado");
-    const escola = document.getElementById("escola_id");
 
     if (!busca || !lista) return;
 
+    // Ignora acentos e maiúsculas: "joao" encontra "João"
+    const normalizar = (texto) =>
+        (texto || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLocaleLowerCase("pt-BR")
+            .trim();
+
     const alunos = [...lista.querySelectorAll(".aluno-item")];
 
+    // Mostra alunos de todas as escolas (um responsável pode ter filhos em escolas diferentes).
+    // A busca vale para o nome do aluno e o nome da escola.
     const atualizarAlunos = () => {
-        const termo = busca.value.trim().toLocaleLowerCase("pt-BR");
-        const escolaId = escola?.value || "";
+        const termo = normalizar(busca.value);
         let encontrados = 0;
 
         alunos.forEach((aluno) => {
-            const nome = aluno.dataset.nome.toLocaleLowerCase("pt-BR");
-            const checkbox = aluno.querySelector('input[name="alunos[]"]');
-            const pertenceAEscola = aluno.dataset.escolaId === escolaId;
-            const corresponde =
-                escolaId !== "" && pertenceAEscola && nome.includes(termo);
+            const texto = normalizar(`${aluno.dataset.nome} ${aluno.dataset.escola || ""}`);
+            const corresponde = termo === "" || texto.includes(termo);
 
             aluno.hidden = !corresponde;
-            checkbox.checked = checkbox.checked && pertenceAEscola;
-
             if (corresponde) encontrados++;
         });
 
         if (semResultado) {
-            semResultado.textContent = escolaId
-                ? "Nenhum aluno encontrado."
-                : "Selecione uma escola para ver os alunos.";
             semResultado.hidden = encontrados > 0 || alunos.length === 0;
         }
     };
 
     busca.addEventListener("input", atualizarAlunos);
-    escola?.addEventListener("change", atualizarAlunos);
+    busca.addEventListener("keydown", (evento) => {
+        if (evento.key === "Enter") evento.preventDefault();
+    });
     atualizarAlunos();
 });

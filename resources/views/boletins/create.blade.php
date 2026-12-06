@@ -1,7 +1,7 @@
 
 @extends('layout.app')
 
-@section('title', 'Novo boletim')
+@section('title', 'Novo parecer descritivo')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/usuario-form.css') }}">
@@ -13,9 +13,9 @@
     <div class="usuario-form-page">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-                <h1 class="h4 mb-1">Novo boletim</h1>
+                <h1 class="h4 mb-1">Novo parecer descritivo</h1>
                 <p class="usuario-form-subtitle">
-                    Registre a avaliação do aluno ou envie o boletim em PDF.
+                    Descreva o desenvolvimento da criança no período ou anexe o parecer já pronto em PDF.
                 </p>
             </div>
 
@@ -31,7 +31,7 @@
 
                 <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
 
-                <strong>Dados do boletim</strong>
+                <strong>Dados do parecer descritivo</strong>
 
             </div>
 
@@ -50,7 +50,7 @@
                         <div>
 
                             <strong>
-                                Não foi possível cadastrar o boletim.
+                                Não foi possível cadastrar o parecer descritivo.
                             </strong>
 
                             <ul class="mb-0 mt-1 ps-3">
@@ -254,7 +254,7 @@
                             </select>
 
                             <small class="usuario-form-help">
-                                Escolha como o boletim será dividido.
+                                Escolha como o parecer descritivo será dividido.
                             </small>
 
                         </div>
@@ -298,8 +298,14 @@
                             id="observacao"
                             rows="8"
                             class="form-control @error('observacao') is-invalid @enderror"
-                            placeholder="Escreva aqui a avaliação ou observações sobre o aluno..."
+                            placeholder="Descreva o desenvolvimento e as aprendizagens da criança neste período..."
                         >{{ old('observacao') }}</textarea>
+
+                        <small class="usuario-form-help">
+                            Na Educação Infantil o parecer descreve o desenvolvimento da criança, sem nota e sem comparação com outras crianças.
+                            Se quiser, organize o texto pelos campos de experiência da BNCC: O eu, o outro e o nós; Corpo, gestos e movimentos;
+                            Traços, sons, cores e formas; Escuta, fala, pensamento e imaginação; Espaços, tempos, quantidades, relações e transformações.
+                        </small>
 
                         
 
@@ -318,7 +324,7 @@
                     <div class="mb-3 usuario-form-field">
 
                         <label for="arquivo_pdf" class="form-label">
-                            Documento do boletim
+                            Documento do parecer descritivo
                         </label>
 
                         <input
@@ -330,7 +336,7 @@
                         >
 
                         <small class="usuario-form-help">
-                            Opcional. Envie um PDF caso o boletim já esteja pronto.
+                            Opcional. Envie um PDF caso o parecer descritivo já esteja pronto.
                             Tamanho máximo: 10 MB.
                         </small>
 

@@ -17,7 +17,6 @@ class Boletim extends Model
         'tipo_periodo',
         'numero_periodo',
         'observacao',
-        'arquivo_pdf',
     ];
 
     protected $casts = [

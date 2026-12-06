@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', 'Visualizar boletim')
+@section('title', 'Visualizar parecer descritivo')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/boletins.css') }}">
@@ -14,7 +14,7 @@
 
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-                <h1 class="h4 mb-1">Visualizar boletim</h1>
+                <h1 class="h4 mb-1">Visualizar parecer descritivo</h1>
                 <p class="usuario-form-subtitle">
                     Consulte as informações e a avaliação do aluno.
                 </p>
@@ -34,7 +34,7 @@
 
                 <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
 
-                <strong>Dados do boletim</strong>
+                <strong>Dados do parecer descritivo</strong>
 
             </div>
 
@@ -160,7 +160,7 @@
 
 
 
-                @if ($boletim->documento || $boletim->arquivo_pdf)
+                @if ($boletim->documento)
 
                     <div class="mb-4">
 
@@ -168,7 +168,7 @@
 
                             <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
 
-                            Documento do boletim
+                            Documento do parecer descritivo
 
                         </h2>
 
@@ -178,11 +178,11 @@
                             <div>
 
                                 <strong>
-                                    Boletim em PDF
+                                    Parecer descritivo em PDF
                                 </strong>
 
                                 <small class="d-block text-muted">
-                                    Documento anexado ao boletim.
+                                    Documento anexado ao parecer descritivo.
                                 </small>
 
                             </div>
@@ -190,29 +190,16 @@
 
                             <div class="d-flex flex-wrap gap-2">
 
-                                @if ($boletim->documento)
-                                    <a href="{{ route('boletins.documento', $boletim) }}" target="_blank" rel="noopener"
-                                        class="usuario-button usuario-button-primary">
-                                        <i class="bi bi-eye" aria-hidden="true"></i>
-                                        Visualizar PDF
-                                    </a>
-                                    <a href="{{ route('boletins.documento', ['boletim' => $boletim, 'download' => 1]) }}"
-                                        class="usuario-button usuario-button-primary">
-                                        <i class="bi bi-download" aria-hidden="true"></i>
-                                        Baixar PDF
-                                    </a>
-                                @else
-                                    <a href="{{ asset('storage/' . $boletim->arquivo_pdf) }}" target="_blank" rel="noopener"
-                                        class="usuario-button usuario-button-primary">
-                                        <i class="bi bi-eye" aria-hidden="true"></i>
-                                        Visualizar PDF
-                                    </a>
-                                    <a href="{{ asset('storage/' . $boletim->arquivo_pdf) }}" download
-                                        class="usuario-button usuario-button-primary">
-                                        <i class="bi bi-download" aria-hidden="true"></i>
-                                        Baixar PDF
-                                    </a>
-                                @endif
+                                <a href="{{ route('boletins.documento', $boletim) }}" target="_blank" rel="noopener"
+                                    class="usuario-button usuario-button-primary">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                    Visualizar PDF
+                                </a>
+                                <a href="{{ route('boletins.documento', ['boletim' => $boletim, 'download' => 1]) }}"
+                                    class="usuario-button usuario-button-primary">
+                                    <i class="bi bi-download" aria-hidden="true"></i>
+                                    Baixar PDF
+                                </a>
 
                             </div>
 
@@ -224,13 +211,13 @@
 
 
 
-                @if (!$boletim->observacao && !$boletim->documento && !$boletim->arquivo_pdf)
+                @if (!$boletim->observacao && !$boletim->documento)
 
                     <div class="alert alert-warning">
 
                         <i class="bi bi-exclamation-triangle me-2"></i>
 
-                        Este boletim não possui uma avaliação escrita nem
+                        Este parecer descritivo não possui um texto escrito nem
                         um documento PDF anexado.
 
                     </div>

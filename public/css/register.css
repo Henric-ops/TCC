@@ -375,3 +375,9 @@ select:focus {
         margin-top: 4px;
     }
 }
+
+/* Aceite da política de privacidade */
+.field-check { margin: .25rem 0 1rem; }
+.field-check label { display: flex; gap: .6rem; align-items: flex-start; font-size: .82rem; line-height: 1.45; cursor: pointer; }
+.field-check input { margin-top: .2rem; width: 1rem; height: 1rem; flex-shrink: 0; }
+.field-check a { color: inherit; font-weight: 600; }

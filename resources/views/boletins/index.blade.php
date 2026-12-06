@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', 'Boletins')
+@section('title', 'Pareceres descritivos')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/boletins.css') }}">
@@ -13,13 +13,13 @@
     <div class="boletins-index-page">
         <div class="boletins-header d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h1 class="h4 mb-1">Boletins</h1>
+                <h1 class="h4 mb-1">Pareceres descritivos</h1>
             </div>
 
             <div class="boletins-header-actions d-flex align-items-center gap-3">
                 <a href="{{ route('boletins.create') }}" class="usuario-button usuario-button-primary">
                     <i class="bi bi-file-earmark-plus" aria-hidden="true"></i>
-                    Novo boletim
+                    Novo parecer
                 </a>
             </div>
         </div>
@@ -66,71 +66,73 @@
 
             <div class="table-responsive boletins-table-scroll">
 
-            <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0">
 
-                <thead>
-                    <tr>
-                        <th>Aluno</th>
-                        <th>Conteúdo</th>
-                        <th>Data</th>
-                        <th class="text-end">Ações</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse ($boletins as $boletim)
-                        <tr class="boletim-row">
-                            <td data-label="Aluno">
-                                <strong>
-                                    {{ $boletim->aluno?->nome ?? 'Aluno não disponível' }}
-                                </strong>
-                                @if ($boletim->aluno?->trashed())
-                                    <small class="text-muted ms-1">Desligado</small>
-                                @endif
-                            </td>
-                            <td data-label="Conteúdo">
-                                @if ($boletim->observacao && ($boletim->documento || $boletim->arquivo_pdf))
-                                    Avaliação + PDF
-                                @elseif ($boletim->observacao)
-                                    Avaliação
-                                @elseif ($boletim->documento || $boletim->arquivo_pdf)
-                                    PDF
-                                @endif
-                            </td>
-                            <td data-label="Data">{{ $boletim->created_at->format('d/m/Y') }}</td>
-                            <td data-label="Ações" class="text-end text-nowrap">
-                                <a href="{{ route('boletins.edit', $boletim) }}" class="usuario-action usuario-action-primary"
-                                    title="Editar boletim" aria-label="Editar boletim">
-                                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                                </a>
-                                <a href="{{ route('boletins.show', $boletim) }}" class="usuario-action usuario-action-primary"
-                                    title="Visualizar boletim" aria-label="Visualizar boletim">
-                                    <i class="bi bi-eye" aria-hidden="true"></i>
-                                </a>
-                                <form method="POST" action="{{ route('boletins.destroy', $boletim) }}" class="d-inline"
-                                    onsubmit="return confirm('Tem certeza que deseja excluir este boletim?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="usuario-action usuario-action-danger" title="Excluir boletim"
-                                        aria-label="Excluir boletim">
-                                        <i class="bi bi-trash" aria-hidden="true"></i>
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
+                    <thead>
                         <tr>
-                            <td colspan="4" class="text-center py-5">
-                                <div class="boletim-empty">
-                                    <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-                                    <span>Nenhum boletim cadastrado ainda.</span>
-
-                                </div>
-                            </td>
+                            <th>Aluno</th>
+                            <th>Conteúdo</th>
+                            <th>Data</th>
+                            <th class="text-end">Ações</th>
                         </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
+
+                    <tbody>
+                        @forelse ($boletins as $boletim)
+                            <tr class="boletim-row">
+                                <td data-label="Aluno">
+                                    <strong>
+                                        {{ $boletim->aluno?->nome ?? 'Aluno não disponível' }}
+                                    </strong>
+                                    @if ($boletim->aluno?->trashed())
+                                        <small class="text-muted ms-1">Desligado</small>
+                                    @endif
+                                </td>
+                                <td data-label="Conteúdo">
+                                    @if ($boletim->observacao && $boletim->documento)
+                                        Avaliação + PDF
+                                    @elseif ($boletim->observacao)
+                                        Avaliação
+                                    @elseif ($boletim->documento)
+                                        PDF
+                                    @endif
+                                </td>
+                                <td data-label="Data">{{ $boletim->created_at->format('d/m/Y') }}</td>
+                                <td data-label="Ações" class="text-end text-nowrap">
+                                    <a href="{{ route('boletins.edit', $boletim) }}"
+                                        class="usuario-action usuario-action-primary" title="Editar parecer descritivo"
+                                        aria-label="Editar parecer descritivo">
+                                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                    </a>
+                                    <a href="{{ route('boletins.show', $boletim) }}"
+                                        class="usuario-action usuario-action-primary" title="Visualizar parecer descritivo"
+                                        aria-label="Visualizar parecer descritivo">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <form method="POST" action="{{ route('boletins.destroy', $boletim) }}" class="d-inline"
+                                        onsubmit="return confirm('Tem certeza que deseja excluir este parecer descritivo?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="usuario-action usuario-action-danger"
+                                            title="Excluir parecer descritivo" aria-label="Excluir parecer descritivo">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center py-5">
+                                    <div class="boletim-empty">
+                                        <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                                        <span>Nenhum parecer descritivo cadastrado ainda.</span>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
 

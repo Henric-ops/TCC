@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Relatório de Avaliação Individual</title>
+    <title>Parecer Descritivo Individual</title>
 
 </head>
 <style>
@@ -161,7 +161,7 @@
         </div>
 
         <h1 class="titulo-principal">
-            Relatório de Avaliação Individual
+            Parecer Descritivo Individual
         </h1>
     </div>
 
@@ -193,14 +193,14 @@
 
         <tr>
             <td>
-                <span class="label">Período de avaliação</span>
+                <span class="label">Período</span>
                 <span class="valor">
                     {{ $boletim->periodo }}
                 </span>
             </td>
 
             <td>
-                <span class="label">Responsável pela avaliação</span>
+                <span class="label">Elaborado por</span>
                 <span class="valor">
                     {{ $boletim->usuario->nome ?? 'Não informado' }}
                 </span>
@@ -214,7 +214,7 @@
         <div class="avaliacao">
 
             <div class="secao-titulo">
-                Avaliação descritiva
+                Parecer descritivo
             </div>
 
             <div class="observacao">
